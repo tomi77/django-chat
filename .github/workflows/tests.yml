@@ -8,19 +8,23 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - python-version: "3.7"
             django: "1.11"
+            os: ubuntu-22.04
           - python-version: "3.8"
             django: "2.2"
+            os: ubuntu-latest
           - python-version: "3.9"
             django: "3.2"
+            os: ubuntu-latest
           - python-version: "3.11"
             django: "4.2"
+            os: ubuntu-latest
 
     name: Python ${{ matrix.python-version }} / Django ${{ matrix.django }}
 
