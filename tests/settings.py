@@ -1,12 +1,9 @@
-import django
-
-
 SECRET_KEY = 'qaz123'
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': 'test.sqlite' if django.VERSION[:2] <= (1, 6) else ':memory:'
+        'NAME': ':memory:',
     }
 }
 
@@ -24,9 +21,6 @@ TEMPLATES = [
     },
 ]
 
-MIDDLEWARE_CLASSES = []
+MIDDLEWARE = []
 
 ROOT_URLCONF = 'tests.urls'
-
-if django.VERSION[:2] <= (1, 6):
-    INSTALLED_APPS += ['south']

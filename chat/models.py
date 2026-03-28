@@ -1,18 +1,17 @@
 """Chat related models"""
-from __future__ import unicode_literals
-
 from django.conf import settings
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch.dispatcher import receiver
-from django.utils.encoding import python_2_unicode_compatible
-from django.utils.translation import ugettext_lazy as _
+try:
+    from django.utils.translation import gettext_lazy as _
+except ImportError:
+    from django.utils.translation import ugettext_lazy as _
 from django_extra_tools.db.models import timestampable
 
 from .manager import MessageManager
 
 
-@python_2_unicode_compatible
 class Room(timestampable.CreatedMixin, models.Model):
     """A class describing a chat room"""
     name = models.CharField(max_length=255, null=False, blank=False,
@@ -32,7 +31,6 @@ class Room(timestampable.CreatedMixin, models.Model):
         return 'chat.models.Room[pk={}]'.format(self.pk)
 
 
-@python_2_unicode_compatible
 class Message(timestampable.CreatedAtMixin, models.Model):
     """A class describing a chat message"""
     room = models.ForeignKey('chat.Room', null=False, blank=False,
