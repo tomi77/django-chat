@@ -36,7 +36,7 @@ Three models form the data layer:
 - **Signal-driven delivery tracking**: `post_save` on `Message` creates `MessageDelivery` rows for all room users except the sender.
 - **Custom QuerySet** (`chat/query.py`): `MessageQuerySet.undelivered(to=None)` filters messages with at least one undelivered delivery. Pass a user id via `to=` to scope to a specific recipient.
 - **Manager compatibility** (`chat/manager.py`): `MessageManager` wraps `MessageQuerySet` with a compatibility shim for Django < 1.7.
-- `CreatedAtMixin` and `CreatedMixin` are defined inline in `chat/models.py` (previously from `django-extra-tools`, removed due to lack of Django 2.0+ support).
+- **django-extra-tools** provides `CreatedMixin` (`created_at` + `created_by`) and `CreatedAtMixin` (`created_at` only) used in models.
 
 ### Test project (`tests/`)
 
@@ -45,4 +45,5 @@ The `tests/` directory is a minimal Django project (settings, urls, manage.py at
 ## Dependencies
 
 - `django>=1.11`
+- `django-extra-tools>=0.4.0`
 - Test extras: `pyyaml` (fixture parsing), `coverage`

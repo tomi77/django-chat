@@ -44,5 +44,6 @@ setup(
     },
     install_requires=[
         'django>=1.11',
+        'django-extra-tools>=0.4.0',
     ]
 )

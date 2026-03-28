@@ -8,32 +8,12 @@ try:
 except ImportError:
     from django.utils.translation import ugettext_lazy as _
 
+from django_extra_tools.db.models import timestampable
+
 from .manager import MessageManager
 
 
-class CreatedAtMixin(models.Model):
-    created_at = models.DateTimeField(verbose_name=_('Creation date'), auto_now_add=True)
-
-    class Meta:
-        abstract = True
-
-
-class CreatedMixin(CreatedAtMixin):
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        verbose_name=_('Created by'),
-        blank=True,
-        null=True,
-        db_column='created_by',
-        related_name='%(app_label)s_%(class)s_created',
-        on_delete=models.SET_NULL,
-    )
-
-    class Meta:
-        abstract = True
-
-
-class Room(CreatedMixin, models.Model):
+class Room(timestampable.CreatedMixin, models.Model):
     """A class describing a chat room"""
     name = models.CharField(max_length=255, null=False, blank=False,
                             db_index=True, verbose_name=_('Room name'))
@@ -52,7 +32,7 @@ class Room(CreatedMixin, models.Model):
         return 'chat.models.Room[pk={}]'.format(self.pk)
 
 
-class Message(CreatedAtMixin, models.Model):
+class Message(timestampable.CreatedAtMixin, models.Model):
     """A class describing a chat message"""
     room = models.ForeignKey('chat.Room', null=False, blank=False,
                              on_delete=models.CASCADE, related_name='messages',
