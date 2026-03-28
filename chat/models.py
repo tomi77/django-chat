@@ -7,18 +7,39 @@ try:
     from django.utils.translation import gettext_lazy as _
 except ImportError:
     from django.utils.translation import ugettext_lazy as _
-from django_extra_tools.db.models import timestampable
 
 from .manager import MessageManager
 
 
-class Room(timestampable.CreatedMixin, models.Model):
+class CreatedAtMixin(models.Model):
+    created_at = models.DateTimeField(verbose_name=_('Creation date'), auto_now_add=True)
+
+    class Meta:
+        abstract = True
+
+
+class CreatedMixin(CreatedAtMixin):
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_('Created by'),
+        blank=True,
+        null=True,
+        db_column='created_by',
+        related_name='%(app_label)s_%(class)s_created',
+        on_delete=models.SET_NULL,
+    )
+
+    class Meta:
+        abstract = True
+
+
+class Room(CreatedMixin, models.Model):
     """A class describing a chat room"""
     name = models.CharField(max_length=255, null=False, blank=False,
                             db_index=True, verbose_name=_('Room name'))
     users = models.ManyToManyField(
-        getattr(settings, 'AUTH_USER_MODEL', 'auth.User'),  # Django 1.4 hack
-        blank=False, related_name='chat_rooms', verbose_name=_('Room users'))
+        settings.AUTH_USER_MODEL,
+        blank=True, related_name='chat_rooms', verbose_name=_('Room users'))
 
     class Meta(object):
         verbose_name = _('Room')
@@ -31,14 +52,14 @@ class Room(timestampable.CreatedMixin, models.Model):
         return 'chat.models.Room[pk={}]'.format(self.pk)
 
 
-class Message(timestampable.CreatedAtMixin, models.Model):
+class Message(CreatedAtMixin, models.Model):
     """A class describing a chat message"""
     room = models.ForeignKey('chat.Room', null=False, blank=False,
                              on_delete=models.CASCADE, related_name='messages',
                              verbose_name=_('Room'))
     sender = models.ForeignKey(
-        getattr(settings, 'AUTH_USER_MODEL', 'auth.User'),  # Django 1.4 hack
-        null=False, blank=False,
+        settings.AUTH_USER_MODEL,
+        null=False, blank=False, on_delete=models.CASCADE,
         verbose_name=_('Message author'))
     message = models.TextField(verbose_name=_('Message'))
 
@@ -62,8 +83,9 @@ class MessageDelivery(models.Model):
                                 related_name='deliveries',
                                 verbose_name=_('Message'))
     receiver = models.ForeignKey(
-        getattr(settings, 'AUTH_USER_MODEL', 'auth.User'),  # Django 1.4 hack
-        null=False, blank=False, verbose_name=_('Message receiver'))
+        settings.AUTH_USER_MODEL,
+        null=False, blank=False, on_delete=models.CASCADE,
+        verbose_name=_('Message receiver'))
     delivered_at = models.DateTimeField(null=True, blank=True,
                                         verbose_name=_('Message delivery date'))
 

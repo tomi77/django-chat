@@ -38,7 +38,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install coverage pyyaml "django-extra-tools>=0.3.0"
+          pip install coverage pyyaml
           pip install "Django~=${{ matrix.django }}.0"
 
       - name: Run migrations
