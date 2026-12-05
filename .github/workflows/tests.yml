@@ -18,10 +18,10 @@ jobs:
             os: ubuntu-22.04
           - python-version: "3.8"
             django: "2.2"
-            os: ubuntu-latest
+            os: ubuntu-22.04
           - python-version: "3.9"
             django: "3.2"
-            os: ubuntu-latest
+            os: ubuntu-22.04
           - python-version: "3.11"
             django: "4.2"
             os: ubuntu-latest
